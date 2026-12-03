@@ -44,33 +44,48 @@ def ap(b,p,s):
  if n[i] in "bw" and ((n[i]=="b" and i>>2==7) or (n[i]=="w" and i>>2==0)):n[i]=n[i].upper()
  return n
 def ev(b,s):
- v=0
+ v=0;mb=mw=0
  for i,c in enumerate(b):
   if c==".":continue
-  if c=="b":v+=100+(i>>2)*6
-  elif c=="B":v+=145
-  elif c=="w":v-=100+(7-(i>>2))*6
-  else:v-=145
+  r=i>>2
+  if c=="b":v+=100+5*r+(14 if r==0 else 0);mb+=1
+  elif c=="B":v+=172;mb+=1
+  elif c=="w":v-=100+5*(7-r)+(14 if r==7 else 0);mw+=1
+  else:v-=172;mw+=1
+ if mb>mw:v+=8*(mb-mw)
+ elif mw>mb:v-=8*(mw-mb)
  return v if s=="b" else -v
-N=[0]
+N=[0];K=[[] for _ in range(16)]
+def qs(b,s,a,bt,q):
+ M=[m for m in gn(b,s) if len(m)>2]
+ if not M or q<1:return ev(b,s)
+ M.sort(key=len,reverse=True)
+ for p in M:
+  v=-qs(ap(b,p,s),"w" if s=="b" else "b",-bt,-a,q-1)
+  if v>a:a=v
+  if a>=bt:break
+ return a
 def sr(b,s,d,a,bt):
  N[0]-=1
  if N[0]<0:return ev(b,s)
  M=gn(b,s)
  if not M:return -9000-d
- if d<1:return ev(b,s)
- M.sort(key=len,reverse=True)
+ if d<1:return qs(b,s,a,bt,2)
+ M.sort(key=lambda p:(len(p),p in K[d]),reverse=True)
  for p in M:
   v=-sr(ap(b,p,s),"w" if s=="b" else "b",d-1,-bt,-a)
   if v>a:a=v
-  if a>=bt:break
+  if a>=bt:
+   if len(p)==2 and p not in K[d]:K[d].insert(0,p);del K[d][2:]
+   break
  return a
 def bst(b,s):
- bm=None;lo=-99999
- for d in range(1,11):
+ bm=None
+ for d in range(1,12):
   N[0]=18000;M=gn(b,s)
   if not M:return None
-  M.sort(key=len,reverse=True)
+  M.sort(key=lambda p:(len(p),p in K[d]),reverse=True)
+  if bm in M:M.remove(bm);M.insert(0,bm)
   a=-99999;cur=None
   for p in M:
    v=-sr(ap(b,p,s),"w" if s=="b" else "b",d-1,-99999,-a)
@@ -78,7 +93,6 @@ def bst(b,s):
    if N[0]<0:break
   if cur and N[0]>=0:bm=cur
   if N[0]<0 or len(M)==1:break
-  lo=a
  return "".join(NM[k] for k in bm)
 def P(p,d):
  return json.load(UO(Rq(U+p,json.dumps(d).encode(),{"Content-Type":"application/json"})))
