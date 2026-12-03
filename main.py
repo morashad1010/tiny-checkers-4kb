@@ -56,21 +56,12 @@ def ev(b,s):
  elif mw>mb:v-=8*(mw-mb)
  return v if s=="b" else -v
 N=[0];K=[[] for _ in range(16)]
-def qs(b,s,a,bt,q):
- M=[m for m in gn(b,s) if len(m)>2]
- if not M or q<1:return ev(b,s)
- M.sort(key=len,reverse=True)
- for p in M:
-  v=-qs(ap(b,p,s),"w" if s=="b" else "b",-bt,-a,q-1)
-  if v>a:a=v
-  if a>=bt:break
- return a
 def sr(b,s,d,a,bt):
  N[0]-=1
  if N[0]<0:return ev(b,s)
  M=gn(b,s)
  if not M:return -9000-d
- if d<1:return qs(b,s,a,bt,2)
+ if d<1:return ev(b,s)
  M.sort(key=lambda p:(len(p),p in K[d]),reverse=True)
  for p in M:
   v=-sr(ap(b,p,s),"w" if s=="b" else "b",d-1,-bt,-a)
